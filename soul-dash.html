@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Soul Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07070f;--surface:#0f0f1e;--surface2:#181828;--surface3:#202038;
+  --border:#2d2d52;--border2:#3d3d6a;
+  --accent:#8b72f8;--accent2:#6252d8;
+  --gold:#e8b84b;--gold2:#c89a30;
+  --text:#ddddf5;--muted:#7878a8;--dim:#4a4a72;
+  --red:#e05555;--green:#4caf7d;--blue:#5588e8;
+  --radius:12px;
+  /* card civ colors */
+  --fire:#e85d26;--fire-bg:#fff4ef;--fire-dark:#7a2a0a;--fire-border:#f0a07a;
+  --water:#1a7fd4;--water-bg:#eaf4fd;--water-dark:#042c53;--water-border:#7ab8ee;
+  --nature:#3b8c1a;--nature-bg:#eef6e4;--nature-dark:#173404;--nature-border:#8dc45a;
+  --darkness:#6b3fa0;--darkness-bg:#f0eefe;--darkness-dark:#26215c;--darkness-border:#a882d4;
+  --light:#b8860b;--light-bg:#fdf8e4;--light-dark:#412402;--light-border:#d4b44a;
+  --multi-c:#c0393b;--multi-bg:#fdeaea;--multi-dark:#5a0a0a;--multi-border:#e07878;
+  --zero:#5f5e5a;--zero-bg:#f1efe8;--zero-dark:#2c2c2a;--zero-border:#a0a09a;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Crimson Pro',Georgia,serif;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:'Cinzel',serif}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:-webkit-fill-available}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#0f0f22,rgba(7,7,15,.96));border-bottom:1px solid var(--border);padding:0 16px;padding-top:env(safe-area-inset-top)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#8b72f8,#e8b84b);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:900;font-size:16px;color:#fff;box-shadow:0 0 14px rgba(139,114,248,.5);flex-shrink:0}
+.logo-text{font-family:'Cinzel',serif;font-size:16px;font-weight:900;letter-spacing:.08em;background:linear-gradient(90deg,#e8b84b,#8b72f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--muted);font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:.04em;padding:6px 10px;border-radius:8px;cursor:pointer;transition:all .2s}
+.tab-btn.active{background:rgba(139,114,248,.15);color:var(--accent);border-color:#6252d8}
+main{flex:1;padding:20px 16px;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-width:700px;margin:0 auto;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:var(--radius);font-family:'Cinzel',serif;font-size:13px;font-weight:600;letter-spacing:.04em;border:none;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--accent2);color:#fff;border:1px solid var(--accent);box-shadow:0 0 12px rgba(139,114,248,.2)}
+.btn-primary:active{transform:scale(.97)}
+.btn-gold{background:rgba(232,184,75,.1);color:var(--gold);border:1px solid var(--gold2)}
+.btn-gold:active{background:rgba(232,184,75,.2)}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:active{background:var(--surface3)}
+.btn-danger{background:rgba(224,85,85,.1);color:var(--red);border:1px solid rgba(224,85,85,.4)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn:disabled{opacity:.5;pointer-events:none}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+label{font-family:'Cinzel',serif;font-size:11px;color:var(--muted);letter-spacing:.06em}
+input,select,textarea{font-family:'Crimson Pro',serif;font-size:16px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 14px;outline:none;width:100%;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,114,248,.15)}
+select option{background:var(--surface2)}
+.modal-overlay{position:fixed;inset:0;background:rgba(7,7,15,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:'Cinzel',serif;font-size:17px;color:var(--gold);letter-spacing:.06em;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.modal-actions .btn{flex:1}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:50px 20px;color:var(--dim);text-align:center}
+.empty-icon{font-size:48px;opacity:.4}
+.empty p{font-size:17px;color:var(--muted)}
+.section-title{font-family:'Cinzel',serif;font-size:17px;color:var(--gold);letter-spacing:.06em;margin-bottom:16px}
+.error-msg{color:var(--red);font-size:13px;margin-top:6px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen{display:flex;align-items:center;justify-content:center;height:60vh;flex-direction:column;gap:12px;color:var(--muted);font-family:'Cinzel',serif;font-size:14px}
+/* OPEN TAB */
+.config-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:18px;margin-bottom:14px}
+.config-label{font-family:'Cinzel',serif;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:8px}
+.acc-pick{display:flex;flex-direction:column;gap:6px}
+.acc-pick-item{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.acc-pick-item.active{background:rgba(139,114,248,.18);border-color:var(--accent)}
+.acc-pick-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.acc-pick-item.active .acc-pick-name{color:var(--accent)}
+.acc-pick-bal{font-family:'Cinzel',serif;font-size:13px;color:var(--gold)}
+.acc-pick-check{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0}
+.acc-pick-item.active .acc-pick-check{border-color:var(--accent);background:var(--accent)}
+.free-banner{background:linear-gradient(135deg,rgba(232,184,75,.12),rgba(139,114,248,.08));border:1px solid var(--gold2);border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.pack-count-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pcb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:'Cinzel',serif;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.pcb.active{background:rgba(139,114,248,.2);border-color:var(--accent);color:var(--accent)}
+.open-btn-wrap{display:flex;justify-content:center;margin-top:6px}
+.open-btn{padding:14px 48px;font-size:15px;background:linear-gradient(135deg,var(--accent2),#7b3fd8);border:1px solid var(--accent);animation:pglow 2.5s ease-in-out infinite}
+@keyframes pglow{0%,100%{box-shadow:0 0 20px rgba(139,114,248,.3)}50%{box-shadow:0 0 40px rgba(139,114,248,.65)}}
+/* OPENING SCREEN */
+.opening-screen{position:fixed;inset:0;background:#04040c;z-index:100;overflow-y:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.opening-header{text-align:center;margin-bottom:18px}
+.opening-title{font-family:'Cinzel',serif;font-size:18px;color:var(--gold);letter-spacing:.1em}
+.opening-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-width:640px;margin:0 auto}
+.pack-sep{font-family:'Cinzel',serif;font-size:11px;color:var(--dim);letter-spacing:.08em;text-align:center;padding:12px 0 4px;grid-column:1/-1}
+.cw{perspective:800px;cursor:pointer}
+.ci{position:relative;width:100%;padding-bottom:140%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.cw.flipped .ci{transform:rotateY(180deg)}
+.cf{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.cb{background:linear-gradient(135deg,#1a1035,#0d0820);border:1px solid var(--border2)}
+.cb-pat{position:absolute;inset:0;border-radius:12px;background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(139,114,248,.04) 8px,rgba(139,114,248,.04) 9px)}
+.cb-circle{width:56%;height:56%;border-radius:50%;background:radial-gradient(circle,rgba(139,114,248,.28),transparent 70%);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:20px;color:rgba(139,114,248,.5)}
+.cfr{transform:rotateY(180deg);flex-direction:column;padding:10px 8px;gap:4px}
+.cfr-name{font-family:'Cinzel',serif;font-size:11px;font-weight:700;text-align:center;line-height:1.3;color:var(--text)}
+.cfr-rar{font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:20px;margin-top:auto}
+.rt-c .cfr{background:linear-gradient(160deg,#151525,#0f0f1e);border:1px solid var(--border)}
+.rt-c .cfr-rar{background:rgba(120,120,168,.15);color:var(--muted);border:1px solid rgba(120,120,168,.3)}
+.rt-u .cfr{background:linear-gradient(160deg,#0d1f18,#0f1e16);border:1px solid #2d5244}
+.rt-u .cfr-rar{background:rgba(76,175,125,.15);color:var(--green);border:1px solid rgba(76,175,125,.35)}
+.rt-r .cfr{background:linear-gradient(160deg,#0d1530,#101828);border:1px solid #2d3e6a}
+.rt-r .cfr-rar{background:rgba(85,136,232,.2);color:var(--blue);border:1px solid rgba(85,136,232,.4)}
+.rt-vr .cfr{background:linear-gradient(160deg,#1f1508,#1a1005);border:1px solid #5a4010}
+.rt-vr .cfr-rar{background:rgba(232,184,75,.2);color:var(--gold);border:1px solid rgba(232,184,75,.4)}
+.rt-sr .cfr{background:linear-gradient(160deg,#20083a,#180428);border:1px solid #7a1eb0;box-shadow:inset 0 0 18px rgba(184,114,232,.15)}
+.rt-sr .cfr-rar{background:rgba(184,114,232,.25);color:#e0b8ff;border:1px solid rgba(184,114,232,.5)}
+.rt-sr .cfr-name{background:linear-gradient(90deg,#e0b8ff,#c8a0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rt-lgr .cfr{background:linear-gradient(160deg,#200808,#180404);border:1px solid #c03030;box-shadow:inset 0 0 22px rgba(224,85,85,.2)}
+.rt-lgr .cfr-rar{background:linear-gradient(90deg,rgba(232,184,75,.4),rgba(224,85,85,.4));color:#ffcc44;border:1px solid rgba(232,184,75,.7)}
+.rt-lgr .cfr-name{background:linear-gradient(90deg,#ffdd66,#ff8844,#ffdd66);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.cw{opacity:0;transform:translateY(18px);animation:cappear .4s ease forwards}
+@keyframes cappear{to{opacity:1;transform:translateY(0)}}
+.cw.just-rev .ci{animation:rpop .4s ease}
+@keyframes rpop{0%{transform:rotateY(180deg) scale(.8)}60%{transform:rotateY(180deg) scale(1.06)}100%{transform:rotateY(180deg) scale(1)}}
+.cw.just-rev.rt-vr .cfr{animation:rglow-vr .8s ease forwards}
+@keyframes rglow-vr{0%{box-shadow:0 0 0 rgba(232,184,75,0)}50%{box-shadow:0 0 30px rgba(232,184,75,.7)}100%{box-shadow:0 0 10px rgba(232,184,75,.2)}}
+.cw.just-rev.rt-sr .cfr{animation:rglow-sr .9s ease forwards}
+@keyframes rglow-sr{0%{box-shadow:0 0 0 rgba(184,114,232,0)}50%{box-shadow:0 0 50px rgba(184,114,232,.9),0 0 90px rgba(184,114,232,.4)}100%{box-shadow:0 0 18px rgba(184,114,232,.35)}}
+.cw.just-rev.rt-lgr .cfr{animation:rglow-lgr 1.1s ease forwards}
+@keyframes rglow-lgr{0%{box-shadow:0 0 0 rgba(224,85,85,0)}40%{box-shadow:0 0 60px rgba(232,184,75,1),0 0 100px rgba(224,85,85,.6)}100%{box-shadow:0 0 22px rgba(232,184,75,.4)}}
+.opening-footer{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0,rgba(4,4,12,.98),transparent);display:flex;gap:8px;justify-content:center;z-index:101}
+.result-summary{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:16px;margin:16px auto 0;max-width:640px}
+.rs-title{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:10px}
+.rs-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.rs-row:last-child{border-bottom:none}
+/* SETS TAB */
+.set-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.set-band{height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.set-hrow{padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .15s}
+.set-hrow:active{background:var(--surface2)}
+.set-nm{font-family:'Cinzel',serif;font-size:15px;font-weight:700}
+.set-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.set-body{padding:0 14px 14px;display:none}
+.set-body.open{display:block}
+.cli{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px}
+.cli:last-child{border-bottom:none}
+.cli-nm{flex:1;font-family:'Cinzel',serif;font-size:12px}
+.cli-rar{font-size:11px;color:var(--muted);min-width:40px;text-align:center}
+.cli-w{font-family:'Cinzel',serif;font-size:11px;color:var(--dim);min-width:70px;text-align:right}
+/* CARD MANAGER TAB */
+.cm-player-bar{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cm-subnav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px}
+.cm-snbtn{flex:1;padding:8px 6px;border:none;background:transparent;color:var(--muted);font-family:'Cinzel',serif;font-size:11px;font-weight:600;cursor:pointer;border-radius:7px;transition:all .15s;white-space:nowrap;letter-spacing:.02em}
+.cm-snbtn.active{background:var(--surface2);color:var(--accent)}
+.cm-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-bottom:14px}
+.cm-stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center}
+.cm-sl{font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:.08em;margin-bottom:4px;text-transform:uppercase}
+.cm-sv{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text)}
+.cm-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.cm-search{flex:1;min-width:160px;max-width:260px;background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:9px 14px;font-size:14px;font-family:'Noto Sans JP',sans-serif}
+.civ-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.civ-pill.active[data-civ="all"]{background:var(--surface3);color:var(--text);border-color:var(--border2)}
+.civ-pill.active[data-civ="火"]{background:var(--fire-bg);color:var(--fire-dark);border-color:var(--fire-border)}
+.civ-pill.active[data-civ="水"]{background:var(--water-bg);color:var(--water-dark);border-color:var(--water-border)}
+.civ-pill.active[data-civ="自然"]{background:var(--nature-bg);color:var(--nature-dark);border-color:var(--nature-border)}
+.civ-pill.active[data-civ="闇"]{background:var(--darkness-bg);color:var(--darkness-dark);border-color:var(--darkness-border)}
+.civ-pill.active[data-civ="光"]{background:var(--light-bg);color:var(--light-dark);border-color:var(--light-border)}
+.civ-pill.active[data-civ="多色"]{background:var(--multi-bg);color:var(--multi-dark);border-color:var(--multi-border)}
+.civ-pill.active[data-civ="無色"]{background:var(--zero-bg);color:var(--zero-dark);border-color:var(--zero-border)}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.card-tile{border-radius:10px;padding:10px 12px;border:1px solid;transition:transform .1s;-webkit-tap-highlight-color:transparent}
+.card-tile[data-civ="火"]{background:var(--fire-bg);border-color:var(--fire-border)}
+.card-tile[data-civ="水"]{background:var(--water-bg);border-color:var(--water-border)}
+.card-tile[data-civ="自然"]{background:var(--nature-bg);border-color:var(--nature-border)}
+.card-tile[data-civ="闇"]{background:var(--darkness-bg);border-color:var(--darkness-border)}
+.card-tile[data-civ="光"]{background:var(--light-bg);border-color:var(--light-border)}
+.card-tile[data-civ="多色"]{background:var(--multi-bg);border-color:var(--multi-border)}
+.card-tile[data-civ="無色"]{background:var(--zero-bg);border-color:var(--zero-border)}
+.card-tile-name{font-size:13px;font-weight:500;line-height:1.4;margin-bottom:8px;font-family:'Noto Sans JP',sans-serif}
+.card-tile[data-civ="火"] .card-tile-name{color:var(--fire-dark)}
+.card-tile[data-civ="水"] .card-tile-name{color:var(--water-dark)}
+.card-tile[data-civ="自然"] .card-tile-name{color:var(--nature-dark)}
+.card-tile[data-civ="闇"] .card-tile-name{color:var(--darkness-dark)}
+.card-tile[data-civ="光"] .card-tile-name{color:var(--light-dark)}
+.card-tile[data-civ="多色"] .card-tile-name{color:var(--multi-dark)}
+.card-tile[data-civ="無色"] .card-tile-name{color:var(--zero-dark)}
+.card-tile-meta{display:flex;align-items:center;justify-content:space-between}
+.card-cost-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(0,0,0,.07)}
+.card-tile[data-civ="火"] .card-cost-badge{color:var(--fire)}
+.card-tile[data-civ="水"] .card-cost-badge{color:var(--water)}
+.card-tile[data-civ="自然"] .card-cost-badge{color:var(--nature)}
+.card-tile[data-civ="闇"] .card-cost-badge{color:var(--darkness)}
+.card-tile[data-civ="光"] .card-cost-badge{color:var(--light)}
+.card-tile[data-civ="多色"] .card-cost-badge{color:var(--multi-c)}
+.card-tile[data-civ="無色"] .card-cost-badge{color:var(--zero)}
+.card-count-ctrl{display:flex;align-items:center;gap:4px}
+.count-btn{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(0,0,0,.06);color:#333;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s;line-height:1}
+.count-btn:hover{background:rgba(0,0,0,.16)}
+.card-count-num{font-size:13px;font-weight:700;min-width:20px;text-align:center;font-family:'Cinzel',serif}
+.card-tile[data-civ="火"] .card-count-num{color:var(--fire-dark)}
+.card-tile[data-civ="水"] .card-count-num{color:var(--water-dark)}
+.card-tile[data-civ="自然"] .card-count-num{color:var(--nature-dark)}
+.card-tile[data-civ="闇"] .card-count-num{color:var(--darkness-dark)}
+.card-tile[data-civ="光"] .card-count-num{color:var(--light-dark)}
+.card-tile[data-civ="多色"] .card-count-num{color:var(--multi-dark)}
+.card-tile[data-civ="無色"] .card-count-num{color:var(--zero-dark)}
+.empty-cards{grid-column:1/-1;text-align:center;padding:3rem;color:var(--dim);font-family:'Cinzel',serif;font-size:14px}
+/* card add form */
+.cm-add-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:4px}
+.cm-col-labels{display:grid;grid-template-columns:1fr 100px 70px 32px;gap:8px;padding:0 0 6px}
+.cm-col-labels span{font-family:'Cinzel',serif;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.cm-entry-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.cm-entry-row{display:grid;grid-template-columns:1fr 100px 70px 32px;gap:8px;align-items:center}
+.cm-entry-row input,.cm-entry-row select{padding:8px 10px;font-size:14px;border-radius:8px}
+.cm-del-btn{width:32px;height:32px;border-radius:8px;border:1px solid rgba(224,85,85,.3);background:transparent;color:var(--red);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+/* members */
+.cm-members{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.cm-member{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cm-mem-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;flex-shrink:0}
+.cm-mem-name{font-family:'Cinzel',serif;font-size:14px;font-weight:700}
+.cm-mem-stats{font-size:12px;color:var(--muted);margin-top:2px}
+/* chart */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.chart-card h2{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);margin-bottom:14px}
+/* shared util */
+.he{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.he-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.he-set{font-family:'Cinzel',serif;font-size:13px;color:var(--gold)}
+.he-date{font-size:11px;color:var(--dim)}
+.he-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.he-tag{padding:2px 7px;border-radius:20px;font-family:'Cinzel',serif;font-size:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.spill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:3px 9px;font-family:'Cinzel',serif;font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.spill b{color:var(--text);font-weight:700}
+/* rarity block modal */
+.cil{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:280px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <div class="logo" id="logo-longpress">
+        <div class="logo-icon">🎴</div>
+        <div class="logo-text">SOUL DASH</div>
+      </div>
+      <nav id="nav" style="display:none">
+        <button class="tab-btn active" data-tab="open" onclick="switchTab('open')">🎴 開封</button>
+        <button class="tab-btn" data-tab="sets" onclick="switchTab('sets')">📦 弾</button>
+        <button class="tab-btn" data-tab="cards" onclick="switchTab('cards')">🃏 カード</button>
+        <button class="tab-btn" data-tab="admin" id="admin-tab-btn" style="display:none" onclick="switchTab('admin')">🛡 管理者</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="loading-screen">
+      <div class="spinner" style="width:28px;height:28px;border-width:3px"></div>
+      <span>読み込み中…</span>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js'
+import {
+  getFirestore, collection, addDoc, updateDoc, deleteDoc,
+  doc, getDoc, setDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js'
+
+// ── Firebase: two projects ──
+const PACK_CONFIG = {
+  apiKey:"AIzaSyBpcp-asX73cs-09tbUHeKq7E-sAEP4YYg",authDomain:"soul-dash-pack.firebaseapp.com",
+  projectId:"soul-dash-pack",storageBucket:"soul-dash-pack.firebasestorage.app",
+  messagingSenderId:"8112910578",appId:"1:8112910578:web:795c5a545480b4fa59606b"
+}
+const CARD_CONFIG = {
+  apiKey:"AIzaSyBaaVZyIJWXMSKWrrS3TOvaUuS1pXPYsjk",authDomain:"soul-13b85.firebaseapp.com",
+  projectId:"soul-13b85",storageBucket:"soul-13b85.firebasestorage.app",
+  messagingSenderId:"210924909510",appId:"1:210924909510:web:11845b050a6b3b2be278c7"
+}
+
+const packApp = initializeApp(PACK_CONFIG,'pack')
+const cardApp = initializeApp(CARD_CONFIG,'cards')
+const db1 = getFirestore(packApp)  // pack_sets, pack_accounts, pack_history
+const db2 = getFirestore(cardApp)  // users (card data)
+
+// ── Constants ──
+const PACK_PASS = '114514'
+const CIVS = ['火','水','自然','闇','光','多色','無色']
+const CIV_COLORS = {'火':'#e85d26','水':'#1a7fd4','自然':'#3b8c1a','闇':'#6b3fa0','光':'#b8860b','多色':'#c0393b','無色':'#5f5e5a'}
+const AVATAR_COLORS = ['#4a7cff','#e85d26','#3b8c1a','#6b3fa0','#b8860b','#c0393b','#1a7fd4']
+const RARITIES = [
+  {v:'LGR',label:'LGR — Legendary Rare',weight:1},
+  {v:'SR', label:'SR  — Super Rare',     weight:4},
+  {v:'VR', label:'VR  — Very Rare',      weight:10},
+  {v:'R',  label:'R   — Rare',           weight:20},
+  {v:'U',  label:'U   — Uncommon',       weight:30},
+  {v:'C',  label:'C   — Common',         weight:35},
+]
+
+// ── State ──
+let sets=[], accounts=[], history=[]
+let cardUsers = {}          // playerName → {pass,isAdmin,cards,history}
+let currentTab='open'
+let selSetId='', selPacks=1, selAccId=''
+let cardSubTab='list'       // 'list'|'add'|'members'|'analytics'
+let civFilter='all'
+let cardSearch=''
+let expandedSets=new Set()
+let isAdmin=false
+let cmEntryCount=0
+let chartMem=null, chartHist=null
+window.rarityBlocks=[]
+
+const $ = id=>document.getElementById(id)
+const esc = s=>{const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML}
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+const fmtG=n=>(Number(n)||0).toLocaleString()+'G'
+
+// ── Boot ──
+function boot(){
+  try{
+    $('nav').style.display='flex'
+    // Pack listeners
+    onSnapshot(query(collection(db1,'pack_sets'),orderBy('createdAt','desc')),snap=>{
+      sets=snap.docs.map(d=>({id:d.id,...d.data()}))
+      if(!sets.find(s=>s.id===selSetId)) selSetId=sets.length?sets[0].id:''
+      if(currentTab==='open') renderOpen()
+      if(currentTab==='sets') renderSets()
+    })
+    onSnapshot(query(collection(db1,'pack_accounts'),orderBy('createdAt','asc')),snap=>{
+      accounts=snap.docs.map(d=>({id:d.id,...d.data()}))
+      if(!accounts.find(a=>a.id===selAccId)) selAccId=accounts.length?accounts[0].id:''
+      if(currentTab==='open') renderOpen()
+      if(currentTab==='cards') renderCardManager()
+    })
+    onSnapshot(query(collection(db1,'pack_history'),orderBy('createdAt','desc')),snap=>{
+      history=snap.docs.map(d=>({id:d.id,...d.data()}))
+      if(currentTab==='admin') renderAdmin()
+    })
+    // Card users listener (db2)
+    onSnapshot(collection(db2,'users'),snap=>{
+      cardUsers={}
+      snap.forEach(d=>{cardUsers[d.id]=d.data()})
+      if(currentTab==='cards') renderCardManager()
+    })
+    renderOpen()
+    setupLogoLongPress()
+  }catch(e){
+    $('main').innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>Firebase接続エラー</p><small>${e.message}</small></div>`
+  }
+}
+
+// ── Admin long-press ──
+function setupLogoLongPress(){
+  const logo=$('logo-longpress');if(!logo)return
+  let timer=null
+  const start=()=>{timer=setTimeout(()=>openAdminLogin(),650)}
+  const cancel=()=>{clearTimeout(timer)}
+  logo.addEventListener('pointerdown',start)
+  logo.addEventListener('pointerup',cancel)
+  logo.addEventListener('pointerleave',cancel)
+  logo.addEventListener('pointercancel',cancel)
+  logo.addEventListener('contextmenu',e=>e.preventDefault())
+}
+window.openAdminLogin=function(){
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title">🛡 管理者ログイン</div>
+  <div class="form-group"><label>パスワード</label><input type="password" id="admin-pw" placeholder="••••••••"></div>
+  <p id="admin-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-primary" onclick="submitAdminLogin()">🔓 ログイン</button>
+  </div>`)
+  setTimeout(()=>$('admin-pw')?.focus(),100)
+}
+window.submitAdminLogin=function(){
+  const pw=$('admin-pw').value
+  if(pw!==PACK_PASS){$('admin-err').textContent='パスワードが違います';$('admin-err').style.display='block';return}
+  isAdmin=true;closeModal()
+  const btn=$('admin-tab-btn');if(btn)btn.style.display='inline-flex'
+  switchTab('admin')
+}
+window.logoutAdmin=function(){
+  isAdmin=false
+  const btn=$('admin-tab-btn');if(btn)btn.style.display='none'
+  switchTab('open')
+}
+
+// ── Tab ──
+window.switchTab=function(tab){
+  currentTab=tab
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))
+  if(tab==='open') renderOpen()
+  else if(tab==='sets') renderSets()
+  else if(tab==='cards') renderCardManager()
+  else if(tab==='admin') renderAdmin()
+}
+
+// ══════════════════════════════════════
+//  OPEN TAB
+// ══════════════════════════════════════
+function renderOpen(){
+  const setOpts=sets.map(s=>`<option value="${s.id}" ${selSetId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')
+  const sel=sets.find(s=>s.id===selSetId)
+  const acc=accounts.find(a=>a.id===selAccId)
+  const packPrice=sel?Number(sel.packPrice)||0:0
+  const totalCost=packPrice*selPacks
+  const balance=acc?Number(acc.balance)||0:0
+  const canAfford=!acc||balance>=totalCost
+  const freeEligible=!!(acc&&acc.lastFreePackDate!==todayStr())
+  const previewHtml=sel?`
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+    <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--dim);margin-bottom:6px">${sel.cards?.length||0}種 収録 ｜ 1パック ${fmtG(packPrice)}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">
+      ${(sel.cards||[]).slice(0,10).map(c=>`<span style="font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:2px 7px">${esc(c.name)}</span>`).join('')}
+      ${(sel.cards||[]).length>10?`<span style="font-size:11px;color:var(--dim)">+${sel.cards.length-10}</span>`:''}
+    </div>
+  </div>`:'';
+  const accPickHtml=accounts.map(a=>{
+    const isSel=selAccId===a.id
+    return `<div class="acc-pick-item ${isSel?'active':''}" onclick="setSelAcc('${a.id}')">
+      <span class="acc-pick-name"><span class="acc-pick-check"></span>${esc(a.name)}</span>
+      <span class="acc-pick-bal">${fmtG(Number(a.balance)||0)}</span>
+    </div>`
+  }).join('')
+  $('main').innerHTML=`
+  <div class="section-title">🎴 パック開封</div>
+  <div class="config-card">
+    <div class="config-label">プレイヤーを選択</div>
+    ${accounts.length===0?`<p style="font-size:14px;color:var(--dim);text-align:center;padding:10px 0">「🃏カード」タブからアカウントを追加してください。</p>`:`<div class="acc-pick">${accPickHtml}</div>
+    ${acc?`<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Cinzel',serif;font-size:13px;color:var(--muted)">${esc(acc.name)} の所持金</span>
+      <span style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold)">${fmtG(balance)}</span>
+    </div>
+    ${freeEligible?`<div class="free-banner">
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold);margin-bottom:8px">🎁 本日の無料パックが使えます！</div>
+      <button class="btn btn-gold btn-sm" id="free-pack-btn" style="width:100%" onclick="startOpening({free:true})" ${!sel?'disabled':''}>🎁 無料で1パック引く</button>
+    </div>`:`<p style="font-size:11px;color:var(--dim);margin-top:8px;text-align:center">🎁 本日の無料パックは使用済みです</p>`}`:''}
+    `}
+  </div>
+  <div class="config-card">
+    <div class="config-label">弾を選択</div>
+    ${sets.length===0?`<p style="font-size:14px;color:var(--dim);text-align:center;padding:10px 0">「📦弾」タブから弾を追加してください。</p>`:`<select onchange="setSelSet(this.value)">${setOpts}</select>${previewHtml}`}
+  </div>
+  <div class="config-card">
+    <div class="config-label">パック数を選択</div>
+    <div class="pack-count-row">
+      ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="pcb ${selPacks===n?'active':''}" onclick="setSelPacks(${n})">${n}</div>`).join('')}
+    </div>
+    <p style="font-size:12px;color:var(--dim);margin-top:10px;text-align:center">1パック5枚 × ${selPacks}パック = <strong style="color:var(--text)">${selPacks*5}枚</strong></p>
+    <p style="font-size:13px;margin-top:6px;text-align:center;font-family:'Cinzel',serif">費用: <strong style="color:${canAfford?'var(--gold)':'var(--red)'}">${fmtG(totalCost)}</strong></p>
+  </div>
+  <div class="open-btn-wrap">
+    <button class="btn open-btn ${!selSetId||!acc||!canAfford?'':'btn-primary'}" id="open-btn" ${!selSetId||!acc||!canAfford?'disabled':''} onclick="startOpening()">✦ 開封する（${fmtG(totalCost)}）</button>
+  </div>
+  ${acc&&!canAfford?`<p style="color:var(--red);font-size:12px;text-align:center;margin-top:10px">💸 所持金が不足しています</p>`:''}`
+}
+window.setSelAcc=v=>{selAccId=v;renderOpen()}
+window.setSelSet=v=>{selSetId=v;renderOpen()}
+window.setSelPacks=n=>{selPacks=n;renderOpen()}
+
+// ── Weighted random ──
+function wrandom(cards){
+  const pool=cards.filter(c=>Number(c.weight)>0)
+  if(!pool.length)return cards[cards.length-1]
+  const total=pool.reduce((s,c)=>s+Number(c.weight),0)
+  let r=Math.random()*total
+  for(const c of pool){r-=Number(c.weight);if(r<=0)return c}
+  return pool[pool.length-1]
+}
+function rtier(card){
+  const r=(card.rarity||'').toUpperCase().trim()
+  if(r==='LGR')return'rt-lgr';if(r==='SR')return'rt-sr';if(r==='VR')return'rt-vr'
+  if(r==='R')return'rt-r';if(r==='U')return'rt-u';return'rt-c'
+}
+
+// ── Auto-save pulled cards to db2 ──
+async function autoSaveCardsToDb2(playerName, pulledCards){
+  try{
+    const userRef=doc(db2,'users',playerName)
+    const snap=await getDoc(userRef)
+    let userData=snap.exists()?snap.data():{pass:'0000',isAdmin:false,cards:[],history:[]}
+    const cards=[...(userData.cards||[])]
+    const hist=[...(userData.history||[])]
+    const now=Date.now()
+    for(const card of pulledCards){
+      const ex=cards.find(c=>c.name===card.name)
+      if(ex)ex.count++
+      else cards.push({name:card.name,civ:'無色',cost:0,count:1})
+      hist.push({ts:now,user:playerName,card:card.name,delta:1})
+    }
+    const newData={cards,history:hist.slice(-200)}
+    if(snap.exists())await updateDoc(userRef,newData)
+    else await setDoc(userRef,{pass:'0000',isAdmin:false,...newData})
+  }catch(e){console.error('Auto card save failed:',e)}
+}
+
+window.startOpening=async function(opts={}){
+  const isFree=opts.free===true
+  const set=sets.find(s=>s.id===selSetId)
+  if(!set||!set.cards||set.cards.length===0){alert('このセットにカードがありません');return}
+  const acc=accounts.find(a=>a.id===selAccId)
+  if(!acc){alert('プレイヤーを選択してください');return}
+  if(isFree&&acc.lastFreePackDate===todayStr()){alert('本日の無料パックは使用済みです');return}
+  const packPrice=Number(set.packPrice)||0
+  const packs=isFree?1:selPacks
+  const cost=isFree?0:packPrice*packs
+  const before=Number(acc.balance)||0
+  if(!isFree&&before<cost){alert('所持金が不足しています');return}
+  const btn=isFree?$('free-pack-btn'):$('open-btn')
+  const origHtml=btn?btn.innerHTML:''
+  if(btn){btn.disabled=true;btn.innerHTML='<div class="spinner"></div>'}
+  const results=Array.from({length:packs},()=>Array.from({length:5},()=>wrandom(set.cards)))
+  const flat=results.flat()
+  const after=before-cost
+  try{
+    await updateDoc(doc(db1,'pack_accounts',acc.id),{balance:after,...(isFree?{lastFreePackDate:todayStr()}:{})})
+    await addDoc(collection(db1,'pack_history'),{
+      type:'pull',accountId:acc.id,accountName:acc.name,
+      setId:set.id,setName:set.name,packCount:packs,cost,isFree:!!isFree,
+      balanceBefore:before,balanceAfter:after,
+      cards:flat.map(c=>({name:c.name,rarity:c.rarity||'—'})),
+      createdAt:serverTimestamp()
+    })
+    // Auto-save to card manager db2
+    await autoSaveCardsToDb2(acc.name,flat)
+  }catch(e){
+    if(btn){btn.disabled=false;btn.innerHTML=origHtml}
+    alert('開封の処理に失敗しました: '+e.message);return
+  }
+  if(btn){btn.disabled=false;btn.innerHTML=origHtml}
+  showOpeningScreen(set,results)
+}
+
+function showOpeningScreen(set,results){
+  document.getElementById('opening-screen')?.remove()
+  const screen=document.createElement('div')
+  screen.className='opening-screen';screen.id='opening-screen'
+  const flat=results.flat()
+  let html='',idx=0
+  results.forEach((pack,pi)=>{
+    if(results.length>1)html+=`<div class="pack-sep">── PACK ${pi+1} ──</div>`
+    pack.forEach(card=>{
+      const tier=rtier(card)
+      html+=`<div class="cw ${tier}" id="cw${idx}" style="animation-delay:${idx*55}ms" onclick="flipCard(${idx})">
+        <div class="ci">
+          <div class="cf cb"><div class="cb-pat"></div><div class="cb-circle">✦</div></div>
+          <div class="cf cfr"><div class="cfr-name">${esc(card.name)}</div><div class="cfr-rar">${esc(card.rarity||'—')}</div></div>
+        </div></div>`;idx++
+    })
+  })
+  screen.innerHTML=`
+  <div class="opening-header">
+    <div class="opening-title">📦 ${esc(set.name)}</div>
+    <div class="opening-sub">${results.length}パック / ${flat.length}枚 — タップして開封</div>
+  </div>
+  <div class="cards-grid">${html}</div>
+  <div id="rsw"></div>
+  <div class="opening-footer">
+    <button class="btn btn-ghost btn-sm" onclick="closeOpening()">✕ 閉じる</button>
+    <button class="btn btn-primary btn-sm" onclick="revealAll()">⚡ 全部めくる</button>
+  </div>`
+  screen._flat=flat;screen._revealed=0;screen._total=flat.length;screen._summaryShown=false
+  document.body.appendChild(screen)
+}
+window.flipCard=function(idx){
+  const w=$('cw'+idx);if(!w||w.classList.contains('flipped'))return
+  w.classList.add('flipped','just-rev');setTimeout(()=>w.classList.remove('just-rev'),1000)
+  const s=$('opening-screen');s._revealed++
+  if(s._revealed===s._total)onAllRevealed(s)
+}
+window.revealAll=function(){
+  const s=$('opening-screen');let d=0
+  for(let i=0;i<s._total;i++){
+    const w=$('cw'+i)
+    if(w&&!w.classList.contains('flipped')){
+      setTimeout(()=>{w.classList.add('flipped','just-rev');setTimeout(()=>w.classList.remove('just-rev'),1000)},d);d+=70
+    }
+  }
+  s._revealed=s._total;setTimeout(()=>onAllRevealed(s),d+200)
+}
+function onAllRevealed(s){
+  if(s._summaryShown)return;s._summaryShown=true
+  const rm={};s._flat.forEach(c=>{const k=c.rarity||'—';rm[k]=(rm[k]||0)+1})
+  const rows=Object.entries(rm).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div class="rs-row"><span>${esc(r)}</span><strong>${n}枚</strong></div>`).join('')
+  const w=$('rsw');if(w)w.innerHTML=`<div class="result-summary"><div class="rs-title">📋 結果まとめ</div>${rows}<div style="text-align:center;margin-top:10px;font-family:'Cinzel',serif;font-size:12px;color:var(--green)">✓ カードに自動保存済み</div></div>`
+}
+window.closeOpening=()=>document.getElementById('opening-screen')?.remove()
+
+// ══════════════════════════════════════
+//  SETS TAB
+// ══════════════════════════════════════
+function renderSets(){
+  $('main').innerHTML=`
+  <div class="section-title">📦 弾管理</div>
+  ${sets.length===0?`<div class="empty"><div class="empty-icon">📦</div><p>弾がありません</p><small>下のボタンから追加してください</small></div>`:sets.map(setCardHTML).join('')}
+  <div style="position:sticky;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;margin-top:16px">
+    <button class="btn btn-primary" onclick="openAddSet()">＋ 弾を追加</button>
+  </div>`
+}
+function setCardHTML(s){
+  const open=expandedSets.has(s.id)
+  const total=(s.cards||[]).reduce((sum,c)=>sum+Number(c.weight),0)
+  const cl=(s.cards||[]).map(c=>{
+    const pct=total>0?(Number(c.weight)/total*100).toFixed(2).replace(/\.?0+$/,''):'—'
+    return `<div class="cli"><span class="cli-nm">${esc(c.name)}</span><span class="cli-rar">${esc(c.rarity||'—')}</span><span class="cli-w">${c.weight}% <span style="font-size:10px;color:var(--dim)">(実${pct}%)</span></span></div>`
+  }).join('')
+  return `<div class="set-card">
+    <div class="set-band"></div>
+    <div class="set-hrow" onclick="toggleSet('${s.id}')">
+      <div><div class="set-nm">${esc(s.name)}</div><div class="set-meta">${(s.cards||[]).length}種 ｜ 💰${fmtG(s.packPrice)}/パック${s.description?' · '+esc(s.description):''}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();openEditSet('${s.id}')">✎</button>
+        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();openDeleteSet('${s.id}')">🗑</button>
+        <span style="color:var(--muted);font-size:11px">${open?'▲':'▼'}</span>
+      </div>
+    </div>
+    <div class="set-body ${open?'open':''}">
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--dim);margin-bottom:6px;padding-top:4px">カード一覧</div>
+      <div style="max-height:300px;overflow-y:auto">${cl||'<p style="font-size:13px;color:var(--dim)">カードなし</p>'}</div>
+    </div>
+  </div>`
+}
+window.toggleSet=id=>{expandedSets.has(id)?expandedSets.delete(id):expandedSets.add(id);renderSets()}
+
+// rarity block helpers (shared with add/edit set modals)
+window.updateTotal=function(){
+  const total=window.rarityBlocks.filter(Boolean).reduce((s,b)=>s+parseFloat(b.weight||0),0)
+  const el=$('rb-total');if(!el)return
+  const display=parseFloat(total.toFixed(4))
+  el.textContent=`合計: ${display}%`
+  const ok=Math.abs(total-100)<0.001
+  el.style.color=ok?'var(--green)':total>100?'var(--red)':'var(--gold)'
+}
+window.addRarityBlock=function(defaultRar='C',customName='',prefillWeight=null,prefillText=''){
+  const idx=window.rarityBlocks.length
+  const isCustom=defaultRar==='CUSTOM'
+  const def=!isCustom?(RARITIES.find(r=>r.v===defaultRar)||RARITIES[5]):null
+  const initRarity=isCustom?customName:def.v
+  const initWeight=prefillWeight!==null?prefillWeight:(isCustom?0:def.weight)
+  window.rarityBlocks.push({rarity:initRarity,weight:initWeight,text:prefillText})
+  const container=$('rarity-blocks');if(!container)return
+  const opts=RARITIES.map(r=>`<option value="${r.v}" ${r.v===def?.v&&!isCustom?'selected':''}>${esc(r.label)}</option>`).join('')
+  const block=document.createElement('div')
+  block.id=`rb-${idx}`
+  block.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px'
+  block.innerHTML=isCustom?`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <input placeholder="ランク名" value="${esc(customName)}" style="flex:1;padding:8px 10px;font-size:14px" oninput="window.rarityBlocks[${idx}].rarity=this.value">
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+        <input type="number" value="${initWeight}" min="0" max="100" step="0.01" style="width:60px;padding:8px 6px;font-size:14px;text-align:center" oninput="window.rarityBlocks[${idx}].weight=parseFloat(this.value)||0;window.updateTotal()">
+        <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--muted)">%</span>
+      </div>
+      <button style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:17px;padding:0 4px" onclick="removeRarityBlock(${idx})">✕</button>
+    </div>
+    <textarea id="rb-text-${idx}" rows="3" placeholder="カード名を1行ずつ入力" style="font-size:14px;line-height:1.7;resize:vertical" oninput="window.rarityBlocks[${idx}].text=this.value">${esc(prefillText)}</textarea>`:`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <select style="flex:1;padding:8px 10px;font-size:14px" oninput="window.rarityBlocks[${idx}].rarity=this.value">${opts}</select>
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+        <input type="number" value="${initWeight}" min="0" max="100" step="0.01" style="width:60px;padding:8px 6px;font-size:14px;text-align:center" oninput="window.rarityBlocks[${idx}].weight=parseFloat(this.value)||0;window.updateTotal()">
+        <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--muted)">%</span>
+      </div>
+      <button style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:17px;padding:0 4px" onclick="removeRarityBlock(${idx})">✕</button>
+    </div>
+    <textarea id="rb-text-${idx}" rows="4" placeholder="カード名を1行ずつ" style="font-size:14px;line-height:1.7;resize:vertical" oninput="window.rarityBlocks[${idx}].text=this.value">${esc(prefillText)}</textarea>`
+  container.appendChild(block);window.updateTotal()
+}
+window.removeRarityBlock=function(idx){window.rarityBlocks[idx]=null;$(`rb-${idx}`)?.remove();window.updateTotal()}
+
+function rarityBlocksModal(editId){
+  const rBtns=RARITIES.map(r=>`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px" onclick="addRarityBlock('${r.v}')">＋ ${r.v}</button>`).join('')
+  return `<div style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-family:'Cinzel',serif;font-size:11px;color:var(--muted)">カードリスト *</span>
+      <span id="rb-total" style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold)">合計: 0%</span>
+    </div>
+    <div id="rarity-blocks"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+      ${rBtns}
+      <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px;border-color:var(--accent2);color:var(--accent)" onclick="addRarityBlock('CUSTOM')">＋ カスタム</button>
+    </div>
+  </div>`
+}
+
+window.openAddSet=function(){
+  window.rarityBlocks=[]
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title">📦 弾を追加</div>
+  <div class="form-group"><label>弾の名前 *</label><input id="sn" placeholder="例：第1弾 覚醒の章"></div>
+  <div class="form-group"><label>説明（任意）</label><input id="sd" placeholder="例：基本セット"></div>
+  <div class="form-group"><label>1パックの値段（G）</label><input type="number" id="sp" min="0" value="100"></div>
+  ${rarityBlocksModal()}
+  <div class="form-group" style="margin-top:12px"><label>パスワード *</label><input type="password" id="ss-pw" placeholder="••••••••"></div>
+  <p id="se-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-primary" id="ss-btn" onclick="submitAddSet()">✦ 作成する</button>
+  </div>`)
+  setTimeout(()=>$('sn')?.focus(),100)
+  RARITIES.forEach(r=>addRarityBlock(r.v))
+}
+window.submitAddSet=async function(){
+  const name=$('sn').value.trim(),pw=$('ss-pw').value,err=$('se-err')
+  err.style.display='none'
+  if(!name){err.textContent='弾の名前を入力してください';err.style.display='block';return}
+  if(pw!==PACK_PASS){err.textContent='パスワードが違います';err.style.display='block';return}
+  const packPrice=Math.max(0,Number($('sp').value)||0)
+  const total=window.rarityBlocks.filter(Boolean).reduce((s,b)=>s+parseFloat(b.weight||0),0)
+  if(Math.abs(total-100)>=0.001){err.textContent=`確率の合計が${parseFloat(total.toFixed(4))}%です。100%にしてください`;err.style.display='block';return}
+  const cards=[]
+  for(const block of window.rarityBlocks){
+    if(!block)continue
+    const lines=(block.text||'').split('\n').map(l=>l.trim()).filter(Boolean)
+    for(const n of lines)cards.push({name:n,rarity:block.rarity,weight:parseFloat(block.weight)||0})
+  }
+  if(cards.length===0){err.textContent='カードを1枚以上追加してください';err.style.display='block';return}
+  const btn=$('ss-btn');btn.disabled=true;btn.innerHTML='<div class="spinner"></div>'
+  try{await addDoc(collection(db1,'pack_sets'),{name,description:$('sd').value.trim(),packPrice,cards,createdAt:serverTimestamp()});closeModal()}
+  catch(e){err.textContent='保存に失敗: '+e.message;err.style.display='block';btn.disabled=false;btn.innerHTML='✦ 作成する'}
+}
+function groupCardsToBlocks(cards){
+  const map=new Map()
+  for(const c of cards){
+    const key=`${c.rarity}__${c.weight}`
+    if(!map.has(key))map.set(key,{rarity:c.rarity,weight:Number(c.weight),text:''})
+    const b=map.get(key);b.text+=(b.text?'\n':'')+c.name
+  }
+  return [...map.values()]
+}
+window.openEditSet=function(id){
+  const set=sets.find(s=>s.id===id);if(!set)return
+  window.rarityBlocks=[]
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title">✎ 弾を編集</div>
+  <div class="form-group"><label>弾の名前 *</label><input id="sn" value="${esc(set.name)}"></div>
+  <div class="form-group"><label>説明（任意）</label><input id="sd" value="${esc(set.description||'')}"></div>
+  <div class="form-group"><label>1パックの値段（G）</label><input type="number" id="sp" min="0" value="${Number(set.packPrice)||0}"></div>
+  ${rarityBlocksModal(id)}
+  <div class="form-group" style="margin-top:12px"><label>パスワード *</label><input type="password" id="ss-pw" placeholder="••••••••"></div>
+  <p id="se-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-primary" id="ss-btn" onclick="submitEditSet('${id}')">✦ 保存する</button>
+  </div>`)
+  setTimeout(()=>$('sn')?.focus(),100)
+  const blocks=groupCardsToBlocks(set.cards||[])
+  if(blocks.length===0)RARITIES.forEach(r=>addRarityBlock(r.v))
+  else blocks.forEach(b=>addRarityBlock('CUSTOM',b.rarity,b.weight,b.text))
+}
+window.submitEditSet=async function(id){
+  const name=$('sn').value.trim(),pw=$('ss-pw').value,err=$('se-err')
+  err.style.display='none'
+  if(!name){err.textContent='弾の名前を入力してください';err.style.display='block';return}
+  if(pw!==PACK_PASS){err.textContent='パスワードが違います';err.style.display='block';return}
+  const packPrice=Math.max(0,Number($('sp').value)||0)
+  const total=window.rarityBlocks.filter(Boolean).reduce((s,b)=>s+parseFloat(b.weight||0),0)
+  if(Math.abs(total-100)>=0.001){err.textContent=`確率の合計が${parseFloat(total.toFixed(4))}%です。100%にしてください`;err.style.display='block';return}
+  const cards=[]
+  for(const block of window.rarityBlocks){
+    if(!block)continue
+    const lines=(block.text||'').split('\n').map(l=>l.trim()).filter(Boolean)
+    for(const n of lines)cards.push({name:n,rarity:block.rarity,weight:parseFloat(block.weight)||0})
+  }
+  if(cards.length===0){err.textContent='カードを1枚以上追加してください';err.style.display='block';return}
+  const btn=$('ss-btn');btn.disabled=true;btn.innerHTML='<div class="spinner"></div>'
+  try{await updateDoc(doc(db1,'pack_sets',id),{name,description:$('sd').value.trim(),packPrice,cards});closeModal()}
+  catch(e){err.textContent='保存に失敗: '+e.message;err.style.display='block';btn.disabled=false;btn.innerHTML='✦ 保存する'}
+}
+window.openDeleteSet=function(id){
+  const set=sets.find(s=>s.id===id);if(!set)return
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title" style="color:var(--red)">⚠ 弾を削除</div>
+  <p style="color:var(--muted);font-size:15px;margin-bottom:16px">「<strong style="color:var(--text)">${esc(set.name)}</strong>」を削除します。</p>
+  <div class="form-group"><label>パスワード</label><input type="password" id="dspw" placeholder="••••••••"></div>
+  <p id="ds-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-danger" onclick="submitDelSet('${id}')">🗑 削除する</button>
+  </div>`)
+  setTimeout(()=>$('dspw')?.focus(),100)
+}
+window.submitDelSet=async function(id){
+  if($('dspw').value!==PACK_PASS){$('ds-err').textContent='パスワードが違います';$('ds-err').style.display='block';return}
+  const btn=event.currentTarget;btn.disabled=true;btn.innerHTML='削除中…'
+  try{await deleteDoc(doc(db1,'pack_sets',id));closeModal()}
+  catch(e){$('ds-err').textContent='削除に失敗: '+e.message;$('ds-err').style.display='block';btn.disabled=false;btn.innerHTML='🗑 削除する'}
+}
+
+// ══════════════════════════════════════
+//  CARD MANAGER TAB
+// ══════════════════════════════════════
+function renderCardManager(){
+  const acc=accounts.find(a=>a.id===selAccId)
+  const accPickHtml=accounts.map(a=>{
+    const isSel=selAccId===a.id
+    return `<div class="acc-pick-item ${isSel?'active':''}" onclick="setSelAcc('${a.id}')">
+      <span class="acc-pick-name"><span class="acc-pick-check"></span>${esc(a.name)}</span>
+      <span class="acc-pick-bal">${fmtG(Number(a.balance)||0)}</span>
+    </div>`
+  }).join('')
+
+  if(!acc){
+    $('main').innerHTML=`<div class="section-title">🃏 カード管理</div>
+    <div class="config-card">
+      <div class="config-label">プレイヤーを選択</div>
+      ${accounts.length===0?`<p style="color:var(--dim);text-align:center;padding:10px 0;font-size:14px">アカウントがありません</p>
+      <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn btn-gold" onclick="openAddAcc()">＋ アカウント追加</button></div>`:`<div class="acc-pick">${accPickHtml}</div>`}
+    </div>`
+    return
+  }
+
+  const userData=cardUsers[acc.name]||{cards:[],history:[]}
+  const cards=userData.cards||[]
+  const total=cards.reduce((s,c)=>s+c.count,0)
+  const packHistory=history.filter(h=>h.accountId===acc.id&&h.type==='pull')
+  const totalPacks=packHistory.reduce((s,h)=>s+(h.packCount||0),0)
+
+  const subTabs=[
+    {id:'list',label:'🃏 カード一覧'},
+    {id:'add',label:'＋ 追加'},
+    ...(isAdmin?[{id:'members',label:'👥 メンバー'},{id:'analytics',label:'📊 分析'}]:[])
+  ]
+  const subNavHtml=`<div class="cm-subnav">
+    ${subTabs.map(t=>`<button class="cm-snbtn ${cardSubTab===t.id?'active':''}" onclick="setCMSubTab('${t.id}')">${t.label}</button>`).join('')}
+  </div>`
+
+  const playerBarHtml=`<div class="cm-player-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-family:'Cinzel',serif;font-size:15px;font-weight:700">👤 ${esc(acc.name)}</span>
+      <span class="spill">💰<b>${fmtG(Number(acc.balance)||0)}</b></span>
+      <span class="spill">開封<b>${totalPacks}P</b></span>
+      <span class="spill">🃏<b>${cards.length}種/${total}枚</b></span>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="openAdjustBalance('${acc.id}')">💰 調整</button>
+  </div>`
+
+  let content=''
+  if(cardSubTab==='list') content=buildCardListHTML(acc.name,cards)
+  else if(cardSubTab==='add') content=buildCardAddHTML()
+  else if(cardSubTab==='members') content=buildMembersHTML()
+  else if(cardSubTab==='analytics') content=buildAnalyticsHTML()
+
+  $('main').innerHTML=`<div class="section-title">🃏 カード管理</div>
+  <div class="config-card" style="padding:12px 14px;margin-bottom:12px">
+    <div class="config-label">プレイヤーを選択</div>
+    <div class="acc-pick">${accPickHtml}</div>
+    <div style="display:flex;justify-content:center;margin-top:10px">
+      <button class="btn btn-gold btn-sm" onclick="openAddAcc()">＋ アカウント追加</button>
+    </div>
+  </div>
+  ${playerBarHtml}
+  ${subNavHtml}
+  <div id="cm-content">${content}</div>`
+
+  if(cardSubTab==='add'&&document.getElementById('cm-entry-rows')?.children.length===0)addCMEntryRow()
+  if(cardSubTab==='analytics')setTimeout(initCMCharts,100)
+  if(cardSubTab==='list')refreshCMGrid()
+}
+
+window.setCMSubTab=function(tab){
+  cardSubTab=tab
+  if(chartMem){chartMem.destroy();chartMem=null}
+  if(chartHist){chartHist.destroy();chartHist=null}
+  renderCardManager()
+}
+
+function buildCardListHTML(playerName,cards){
+  const total=cards.reduce((s,c)=>s+c.count,0)
+  const byCiv={}; CIVS.forEach(c=>byCiv[c]=0)
+  cards.forEach(c=>{byCiv[c.civ]=(byCiv[c.civ]||0)+c.count})
+  const statsHtml=`<div class="cm-stats">
+    <div class="cm-stat"><div class="cm-sl">総枚数</div><div class="cm-sv">${total}</div></div>
+    <div class="cm-stat"><div class="cm-sl">種類数</div><div class="cm-sv">${cards.length}</div></div>
+    ${CIVS.filter(c=>byCiv[c]>0).map(c=>`<div class="cm-stat" style="border-left:3px solid ${CIV_COLORS[c]}">
+      <div class="cm-sl">${c}</div><div class="cm-sv" style="color:${CIV_COLORS[c]}">${byCiv[c]}</div></div>`).join('')}
+  </div>`
+  const filterHtml=`<div class="cm-filter">
+    <input class="cm-search" id="cm-search" placeholder="🔍 カード名で検索..." value="${esc(cardSearch)}" oninput="onCMSearch(this.value)" autocomplete="off">
+    ${['all',...CIVS].map(c=>`<button class="civ-pill${civFilter===c?' active':''}" data-civ="${c}" onclick="setCMCiv('${c}')">${c==='all'?'すべて':c}</button>`).join('')}
+  </div>`
+  return `${statsHtml}${filterHtml}<div id="cm-grid" style="min-height:60px"></div>`
+}
+
+// Called after card list HTML is injected into DOM
+window.onCMSearch=v=>{cardSearch=v;refreshCMGrid()}
+window.setCMCiv=v=>{civFilter=v;document.querySelectorAll('.civ-pill').forEach(b=>b.classList.toggle('active',b.dataset.civ===v));refreshCMGrid()}
+
+window.refreshCMGrid=function(){
+  const el=$('cm-grid');if(!el)return
+  const acc=accounts.find(a=>a.id===selAccId);if(!acc)return
+  const userData=cardUsers[acc.name]||{cards:[]}
+  let filtered=[...(userData.cards||[])]
+  if(civFilter!=='all')filtered=filtered.filter(c=>c.civ===civFilter)
+  if(cardSearch)filtered=filtered.filter(c=>c.name.toLowerCase().includes(cardSearch.toLowerCase()))
+  el.className='cm-grid'
+  if(filtered.length===0){el.innerHTML='<div class="empty-cards">カードがありません</div>';return}
+  el.innerHTML=filtered.map(c=>{
+    const n=esc(c.name)
+    const editBtns=isAdmin?`<button class="count-btn" data-card="${n}" onclick="changeCMCount(this,false)">−</button><button class="count-btn" data-card="${n}" onclick="changeCMCount(this,true)">＋</button>`:'<span></span>'
+    return `<div class="card-tile" data-civ="${c.civ}">
+      <div class="card-tile-name">${esc(c.name)}</div>
+      <div class="card-tile-meta">
+        <span class="card-cost-badge">コスト ${c.cost}</span>
+        <div class="card-count-ctrl">${editBtns.split('</button><button').join('</button><button').replace('<span></span>','')}<span class="card-count-num">×${c.count}</span>${isAdmin?'':`</div>`}
+      </div>
+    </div>`.replace('</div>','')+'</div>'
+  }).join('')
+}
+
+window.changeCMCount=async function(btn,increase){
+  const name=btn.dataset.card
+  const acc=accounts.find(a=>a.id===selAccId);if(!acc)return
+  const userData=cardUsers[acc.name]||{cards:[],history:[]}
+  const cards=[...(userData.cards||[])]
+  const idx=cards.findIndex(c=>c.name===name);if(idx===-1)return
+  const delta=increase?1:-1
+  cards[idx]={...cards[idx],count:cards[idx].count+delta}
+  const hist=[...(userData.history||[]),{ts:Date.now(),user:acc.name,card:name,delta}]
+  if(cards[idx].count<=0)cards.splice(idx,1)
+  try{
+    await updateDoc(doc(db2,'users',acc.name),{cards,history:hist.slice(-200)})
+  }catch(e){console.error(e)}
+}
+
+function buildCardAddHTML(){
+  return `<div class="cm-add-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="font-family:'Cinzel',serif;font-size:15px;color:var(--text)">カードを追加</h3>
+      <button class="btn btn-sm btn-ghost" onclick="addCMEntryRow()">＋ 行を追加</button>
+    </div>
+    <div class="cm-col-labels"><span>カード名</span><span>文明</span><span>コスト</span><span></span></div>
+    <div class="cm-entry-rows" id="cm-entry-rows"></div>
+    <button class="btn btn-primary" onclick="submitCMCards()" style="width:100%">✓ まとめて追加</button>
+    <p id="cm-add-msg" style="display:none;font-size:13px;margin-top:10px"></p>
+  </div>`
+}
+window.addCMEntryRow=function(){
+  cmEntryCount++
+  const id='cmrow-'+cmEntryCount
+  const div=document.createElement('div')
+  div.className='cm-entry-row';div.id=id
+  div.innerHTML=`<input type="text" class="e-name" placeholder="カード名を入力">
+    <select class="e-civ">${CIVS.map(c=>`<option>${c}</option>`).join('')}</select>
+    <input type="number" class="e-cost" min="0" max="99" value="3">
+    <button class="cm-del-btn" onclick="delCMRow('${id}')">×</button>`
+  document.getElementById('cm-entry-rows')?.appendChild(div)
+}
+window.delCMRow=function(id){
+  const rows=document.getElementById('cm-entry-rows')
+  if(rows?.children.length>1)document.getElementById(id)?.remove()
+}
+window.submitCMCards=async function(){
+  const rows=document.querySelectorAll('.cm-entry-row')
+  const toAdd=[];let hasErr=false
+  rows.forEach(r=>{
+    const name=r.querySelector('.e-name').value.trim()
+    const civ=r.querySelector('.e-civ').value
+    const cost=parseInt(r.querySelector('.e-cost').value)||0
+    if(!name){hasErr=true;return}
+    toAdd.push({name,civ,cost})
+  })
+  const msg=$('cm-add-msg')
+  if(hasErr){msg.textContent='カード名が入力されていない行があります';msg.style.display='block';msg.style.color='var(--red)';return}
+  if(toAdd.length===0){msg.textContent='追加するカードがありません';msg.style.display='block';msg.style.color='var(--red)';return}
+  const acc=accounts.find(a=>a.id===selAccId);if(!acc)return
+  const userData=cardUsers[acc.name]||{cards:[],history:[]}
+  const cards=[...(userData.cards||[])]
+  const hist=[...(userData.history||[])]
+  const now=Date.now()
+  toAdd.forEach(({name,civ,cost})=>{
+    const ex=cards.find(c=>c.name===name)
+    if(ex)ex.count++
+    else cards.push({name,civ,cost,count:1})
+    hist.push({ts:now,user:acc.name,card:name,delta:1})
+  })
+  try{
+    const userRef=doc(db2,'users',acc.name)
+    const snap=await getDoc(userRef)
+    if(snap.exists())await updateDoc(userRef,{cards,history:hist.slice(-200)})
+    else await setDoc(userRef,{pass:'0000',isAdmin:false,cards,history:hist.slice(-200)})
+    msg.textContent=`${toAdd.length}枚のカードを追加しました！`;msg.style.display='block';msg.style.color='var(--green)'
+    document.getElementById('cm-entry-rows').innerHTML='';cmEntryCount=0;addCMEntryRow()
+    setTimeout(()=>{msg.style.display='none'},3000)
+  }catch(e){msg.textContent='保存エラーが発生しました';msg.style.display='block';msg.style.color='var(--red)'}
+}
+
+function buildMembersHTML(){
+  if(Object.keys(cardUsers).length===0)return`<div class="cm-members"><p style="color:var(--dim);text-align:center;padding:20px">カードデータがまだありません</p></div>`
+  const html=accounts.map((acc,i)=>{
+    const ud=cardUsers[acc.name]||{cards:[]}
+    const cardTotal=(ud.cards||[]).reduce((s,c)=>s+c.count,0)
+    const color=AVATAR_COLORS[i%AVATAR_COLORS.length]
+    const initials=acc.name.slice(0,2).toUpperCase()
+    return `<div class="cm-member">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="cm-mem-avatar" style="background:${color}22;color:${color}">${initials}</div>
+        <div>
+          <div class="cm-mem-name">${esc(acc.name)}</div>
+          <div class="cm-mem-stats">${(ud.cards||[]).length}種 / ${cardTotal}枚 ｜ 💰${fmtG(acc.balance)}</div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="viewMemberCards('${acc.id}')">カードを見る</button>
+    </div>`
+  }).join('')
+  return`<div class="cm-members">${html}</div>`
+}
+window.viewMemberCards=function(id){
+  selAccId=id;cardSubTab='list';civFilter='all';cardSearch=''
+  renderCardManager()
+}
+
+function buildAnalyticsHTML(){
+  return `<div>
+    <div class="chart-card"><h2>📊 メンバー別カード所持数</h2><canvas id="chart-mem"></canvas></div>
+    <div class="chart-card"><h2>📈 カード増減履歴</h2><canvas id="chart-hist"></canvas></div>
+  </div>`
+}
+function initCMCharts(){
+  // Member bar chart
+  const ctxM=document.getElementById('chart-mem')?.getContext('2d');if(!ctxM)return
+  if(chartMem){chartMem.destroy();chartMem=null}
+  const accList=accounts.filter(a=>cardUsers[a.name])
+  const labels=accList.map(a=>a.name)
+  const totals=accList.map(a=>(cardUsers[a.name]?.cards||[]).reduce((s,c)=>s+c.count,0))
+  const kinds=accList.map(a=>(cardUsers[a.name]?.cards||[]).length)
+  const colors=labels.map((_,i)=>AVATAR_COLORS[i%AVATAR_COLORS.length])
+  chartMem=new Chart(ctxM,{type:'bar',data:{labels,datasets:[
+    {label:'総枚数',data:totals,backgroundColor:colors.map(c=>c+'cc'),borderColor:colors,borderWidth:2,borderRadius:6},
+    {label:'種類数',data:kinds,backgroundColor:colors.map(c=>c+'55'),borderColor:colors,borderWidth:1,borderRadius:6}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#8a90a8'}},tooltip:{backgroundColor:'#1e2230',titleColor:'#ddddf5',bodyColor:'#8a90a8'}},scales:{x:{ticks:{color:'#7878a8'},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#7878a8',precision:0},grid:{color:'rgba(255,255,255,.05)'},beginAtZero:true}}}})
+  // History line chart
+  const ctxH=document.getElementById('chart-hist')?.getContext('2d');if(!ctxH)return
+  if(chartHist){chartHist.destroy();chartHist=null}
+  let allHist=[]
+  accounts.forEach(acc=>{(cardUsers[acc.name]?.history||[]).forEach(h=>allHist.push({...h,user:acc.name}))})
+  allHist.sort((a,b)=>a.ts-b.ts)
+  if(allHist.length===0){
+    ctxH.fillStyle='#555d75';ctxH.font='14px Noto Sans JP';ctxH.textAlign='center'
+    ctxH.fillText('まだ履歴がありません',ctxH.canvas.width/2,80);return
+  }
+  const userNames=[...new Set(allHist.map(h=>h.user))]
+  const MAX=10
+  const bucketCount=Math.min(MAX,allHist.length)
+  const buckets=Array.from({length:bucketCount},(_,i)=>allHist.slice(Math.floor(i*allHist.length/bucketCount),Math.floor((i+1)*allHist.length/bucketCount)))
+  const chartLabels=buckets.map(b=>new Date(b[b.length-1].ts).toLocaleString('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))
+  const userTotals={};userNames.forEach(n=>userTotals[n]=0)
+  const snapshots=buckets.map(bucket=>{bucket.forEach(h=>{userTotals[h.user]=(userTotals[h.user]||0)+h.delta});return Object.fromEntries(userNames.map(n=>[n,userTotals[n]||0]))})
+  const datasets=userNames.map((uname,i)=>{const c=AVATAR_COLORS[i%AVATAR_COLORS.length];return{label:uname,data:snapshots.map(s=>s[uname]||0),borderColor:c,backgroundColor:c+'22',borderWidth:2,tension:.25,fill:false,pointRadius:5,pointBackgroundColor:c,pointBorderColor:'#07070f',pointBorderWidth:2}})
+  chartHist=new Chart(ctxH,{type:'line',data:{labels:chartLabels,datasets},options:{responsive:true,plugins:{legend:{labels:{color:'#8a90a8'}},tooltip:{backgroundColor:'#1e2230',titleColor:'#ddddf5',bodyColor:'#8a90a8'}},scales:{x:{ticks:{color:'#7878a8',maxRotation:30},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#7878a8',precision:0},grid:{color:'rgba(255,255,255,.05)'},beginAtZero:true}}}})
+}
+
+// ── Account management (shared between tabs) ──
+window.openAddAcc=function(){
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title">👤 アカウント追加</div>
+  <div class="form-group"><label>名前 *</label><input id="an" placeholder="例：たかし"></div>
+  <div class="form-group"><label>初期所持金（G）</label><input type="number" id="ab" min="0" value="0"></div>
+  <p id="a-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-gold" id="as-btn" onclick="submitAddAcc()">✦ 追加する</button>
+  </div>`)
+  setTimeout(()=>$('an')?.focus(),100)
+}
+window.submitAddAcc=async function(){
+  const name=$('an').value.trim(),err=$('a-err')
+  if(!name){err.textContent='名前を入力してください';err.style.display='block';return}
+  if(accounts.find(a=>a.name===name)){err.textContent='同じ名前がすでにあります';err.style.display='block';return}
+  const balance=Math.max(0,Number($('ab').value)||0)
+  const btn=$('as-btn');btn.disabled=true;btn.innerHTML='<div class="spinner"></div>'
+  try{
+    await addDoc(collection(db1,'pack_accounts'),{name,balance,lastFreePackDate:null,createdAt:serverTimestamp()})
+    // Also create in card DB
+    const snap=await getDoc(doc(db2,'users',name))
+    if(!snap.exists())await setDoc(doc(db2,'users',name),{pass:'0000',isAdmin:false,cards:[],history:[]})
+    closeModal()
+  }catch(e){err.textContent='保存に失敗: '+e.message;err.style.display='block';btn.disabled=false;btn.innerHTML='✦ 追加する'}
+}
+window.openDelAcc=function(id){
+  const acc=accounts.find(a=>a.id===id);if(!acc)return
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title" style="color:var(--red)">⚠ アカウント削除</div>
+  <p style="color:var(--muted);font-size:15px;margin-bottom:16px">「<strong style="color:var(--text)">${esc(acc.name)}</strong>」を削除します。</p>
+  <div class="form-group"><label>パスワード</label><input type="password" id="dapw" placeholder="••••••••"></div>
+  <p id="da-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-danger" onclick="submitDelAcc('${id}')">🗑 削除する</button>
+  </div>`)
+  setTimeout(()=>$('dapw')?.focus(),100)
+}
+window.submitDelAcc=async function(id){
+  if($('dapw').value!==PACK_PASS){$('da-err').textContent='パスワードが違います';$('da-err').style.display='block';return}
+  const btn=event.currentTarget;btn.disabled=true;btn.innerHTML='削除中…'
+  try{await deleteDoc(doc(db1,'pack_accounts',id));closeModal()}
+  catch(e){$('da-err').textContent='削除に失敗: '+e.message;$('da-err').style.display='block';btn.disabled=false;btn.innerHTML='🗑 削除する'}
+}
+window.openAdjustBalance=function(id){
+  const acc=accounts.find(a=>a.id===id);if(!acc)return
+  const balance=Number(acc.balance)||0
+  showModal(`<div class="modal-handle"></div>
+  <div class="modal-title">💰 所持金を調整</div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:14px">「<strong style="color:var(--text)">${esc(acc.name)}</strong>」現在: <strong style="color:var(--gold)">${fmtG(balance)}</strong></p>
+  <div class="form-group"><label>操作</label>
+    <select id="adj-type"><option value="deposit">入金（増やす）</option><option value="withdraw">出金（減らす）</option><option value="set">所持金を直接設定</option></select>
+  </div>
+  <div class="form-group"><label>金額（G） *</label><input type="number" id="adj-amount" min="0" placeholder="例: 1000"></div>
+  <div class="form-group"><label>パスワード *</label><input type="password" id="adj-pw" placeholder="••••••••"></div>
+  <p id="adj-err" class="error-msg" style="display:none"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">キャンセル</button>
+    <button class="btn btn-gold" id="adj-btn" onclick="submitAdjustBalance('${id}')">✦ 確定する</button>
+  </div>`)
+  setTimeout(()=>$('adj-amount')?.focus(),100)
+}
+window.submitAdjustBalance=async function(id){
+  const acc=accounts.find(a=>a.id===id);if(!acc)return
+  const currentBalance=Number(acc.balance)||0
+  const type=$('adj-type').value,amount=parseFloat($('adj-amount').value),pw=$('adj-pw').value
+  const err=$('adj-err');err.style.display='none'
+  if(!amount||amount<0){err.textContent='正しい金額を入力してください';err.style.display='block';return}
+  if(pw!==PACK_PASS){err.textContent='パスワードが違います';err.style.display='block';return}
+  let newBalance=type==='deposit'?currentBalance+amount:type==='withdraw'?currentBalance-amount:amount
+  if(newBalance<0){err.textContent='所持金が0未満になります';err.style.display='block';return}
+  const btn=$('adj-btn');btn.disabled=true;btn.innerHTML='<div class="spinner"></div>'
+  try{
+    await updateDoc(doc(db1,'pack_accounts',id),{balance:newBalance})
+    await addDoc(collection(db1,'pack_history'),{type:'adjust',accountId:id,accountName:acc.name,adjustType:type,balanceBefore:currentBalance,balanceAfter:newBalance,createdAt:serverTimestamp()})
+    closeModal()
+  }catch(e){err.textContent='保存に失敗: '+e.message;err.style.display='block';btn.disabled=false;btn.innerHTML='✦ 確定する'}
+}
+
+// ══════════════════════════════════════
+//  ADMIN TAB
+// ══════════════════════════════════════
+function renderAdmin(){
+  if(!isAdmin){switchTab('open');return}
+  const rows=[...history].sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0))
+  const WD=['日','月','火','水','木','金','土']
+  const groups=new Map()
+  for(const h of rows){
+    const d=h.createdAt?.toDate?h.createdAt.toDate():null
+    const key=d?`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`:'不明'
+    const label=d?`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`:'日付不明'
+    if(!groups.has(key))groups.set(key,{label,items:[]})
+    groups.get(key).items.push(h)
+  }
+  const html=groups.size===0?`<div class="empty"><div class="empty-icon">🛡</div><p>履歴がありません</p></div>`:[...groups.values()].map(g=>{
+    const dayPacks=g.items.reduce((s,h)=>s+(h.type==='adjust'?0:(h.packCount||0)),0)
+    const dayNet=g.items.reduce((s,h)=>s+((Number(h.balanceAfter)||0)-(Number(h.balanceBefore)||0)),0)
+    const itemsHtml=g.items.map(h=>{
+      const time=h.createdAt?.toDate?h.createdAt.toDate().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'—'
+      const before=Number(h.balanceBefore)||0,after=Number(h.balanceAfter)||0,delta=after-before
+      if(h.type==='adjust'){
+        const typeLabel=h.adjustType==='deposit'?'💰 入金':h.adjustType==='withdraw'?'💸 出金':'✏️ 残高設定'
+        return `<div class="he"><div class="he-top"><span class="he-set">👤 ${esc(h.accountName)} ｜ ${typeLabel}</span><span class="he-date">${time}</span></div>
+          <div style="font-size:12px;color:var(--dim);margin-top:2px">残高: ${fmtG(before)} → ${fmtG(after)} <span style="color:${delta>=0?'var(--green)':'var(--red)'}">(${delta>=0?'+':''}${fmtG(delta)})</span></div></div>`
+      }
+      const costTxt=h.isFree?'🎁 無料':fmtG(h.cost||0)
+      return `<div class="he"><div class="he-top"><span class="he-set">👤 ${esc(h.accountName)} ｜ 📦 ${esc(h.setName)}</span><span class="he-date">${time}</span></div>
+        <div style="font-size:12px;color:var(--muted)">${h.packCount}パック / ${(h.cards||[]).length}枚 ｜ 費用: ${costTxt}</div>
+        <div style="font-size:12px;color:var(--dim);margin-top:2px">残高: ${fmtG(before)} → ${fmtG(after)} <span style="color:${delta>=0?'var(--green)':'var(--red)'}">(${delta>=0?'+':''}${fmtG(delta)})</span></div></div>`
+    }).join('')
+    return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+      <span style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold)">📅 ${g.label}</span>
+      <span style="font-size:11px;color:var(--dim)">${dayPacks}パック ｜ 純変動: <span style="color:${dayNet>=0?'var(--green)':'var(--red)'}">${dayNet>=0?'+':''}${fmtG(dayNet)}</span></span>
+    </div>${itemsHtml}`
+  }).join('')
+  $('main').innerHTML=`<div class="section-title">🛡 管理者モード</div>
+  <p style="font-size:13px;color:var(--dim);margin-bottom:6px">全プレイヤーの開封履歴とお金の変化（日付ごと・新しい順）</p>
+  ${html}
+  <div style="display:flex;justify-content:center;margin-top:16px">
+    <button class="btn btn-ghost" onclick="logoutAdmin()">🔓 管理者モードを終了</button>
+  </div>`
+}
+
+// ── Modal ──
+function showModal(html){
+  const o=document.createElement('div');o.className='modal-overlay';o.id='modal-overlay'
+  o.innerHTML=`<div class="modal">${html}</div>`
+  o.addEventListener('click',e=>{if(e.target===o)closeModal()})
+  document.body.appendChild(o)
+}
+window.closeModal=()=>document.getElementById('modal-overlay')?.remove()
+
+boot()
+</script>
+</body>
+</html>
